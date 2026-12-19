@@ -28,7 +28,7 @@ public class Sparry<T> implements Iterable<T> {
 
 
     public int length = 0;
-    private T[] v = (T[]) new Object[0]; // TODO: this is broken
+    private T[] v = (T[]) new Object[0]; // TODO: this is broken (it always is)
 
 
     public Sparry(T... a) {
@@ -112,6 +112,7 @@ public class Sparry<T> implements Iterable<T> {
 
     public void clear() {
         v = (T[]) new Object[0];
+        length = 0;
     }
 
 

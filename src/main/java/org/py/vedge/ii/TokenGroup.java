@@ -1,5 +1,6 @@
 package org.py.vedge.ii;
 
+import org.py.vedge.collide.Collision;
 import org.py.vedge.data.JSONObject;
 import org.py.vedge.infa.external.Window;
 import org.py.vedge.util.Sparry;
@@ -39,7 +40,7 @@ public class TokenGroup {
         all.forEach(Token::tick);
     }
     public void collideAll() {
-
+        Collision.collide(this);
     }
     public void renderAll() {
         all.forEach(i -> i.render(Window.vg.graphics));

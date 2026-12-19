@@ -4,6 +4,8 @@ import org.py.vedge.data.JSONObject;
 import org.py.vedge.graphics.external.Graphics;
 import org.py.vedge.graphics.external.ModifiedGraphics;
 
+import java.util.function.Consumer;
+
 public class Entity extends Token {
 
     public enum State {
@@ -20,10 +22,12 @@ public class Entity extends Token {
         };
     }
 
-    public void entityRender(ModifiedGraphics mg) {}
-    @Override
-    public void tokenRender(Graphics g) {
-        entityRender(new ModifiedGraphics(
+    public Consumer<ModifiedGraphics> entityRender;
+    public void entityRender(Consumer<ModifiedGraphics> c) {
+        entityRender = c;
+    }
+    { tokenRender((g) -> {
+        if(entityRender != null) entityRender.accept(new ModifiedGraphics(
             g,
             position.x,
             position.y,
@@ -31,13 +35,15 @@ public class Entity extends Token {
             size.h,
             rotation
         ));
-    }
+    }); }
 
-    public void entityTick() {}
-    @Override
-    public final void tokenTick() {
-        entityTick();
+    public Runnable entityTick;
+    public void entityTick(Runnable r) {
+        entityTick = r;
     }
+    { tokenTick(() -> {
+        if(entityTick != null) entityTick.run();
+    }); }
 
 
     public State state;

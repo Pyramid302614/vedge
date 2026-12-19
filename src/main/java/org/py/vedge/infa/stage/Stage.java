@@ -187,39 +187,6 @@ public class Stage {
             if(i.loaded()) i.render(g);
         });
 
-        if(Debug.RENDER_ENTITY_HITBOXES) {
-            g.noFill();
-            g.stroke(Debug.RENDER_ENTITY_HITBOXES_Color);
-            g.strokeWeight(2);
-            entities.forEach(e -> {
-                double[] X = new double[e.hitbox.length];
-                double[] Y = new double[e.hitbox.length];
-                for(int i = 0; i < e.hitbox.length; i++) {
-                    X[i] = e.TCX(e.hitbox.get(i).x(),e.hitbox.get(i).y());
-                    Y[i] = e.TCY(e.hitbox.get(i).x(),e.hitbox.get(i).y());
-                }
-                g.polygon(X,Y);
-            });
-        }
-        if(Debug.RENDER_ENTITY_PHYSICS_HITBOXES) {
-            g.strokeNoFill(Debug.RENDER_ENTITY_PHYSICS_HITBOXES_Color);
-            g.strokeWeight(5);
-            entities.forEach(e -> {
-                if(e.physicsHitbox != null) {
-                    Polygon physicsHitbox = e.physicsHitbox; // Scales it in with this lower code
-                    double[] X = new double[physicsHitbox.length];
-                    double[] Y = new double[physicsHitbox.length];
-                    for(int i = 0; i < physicsHitbox.length; i++) {
-                        // Accounts for scaling
-                        X[i] = e.TCX(physicsHitbox.get(i).x(),physicsHitbox.get(i).y());
-                        Y[i] = e.TCY(physicsHitbox.get(i).x(),physicsHitbox.get(i).y());
-                    }
-                    g.rect(e.position.x,e.position.y,10,10);
-//                    g.polygon(X,Y);
-                }
-            });
-        }
-
     }
 
 
@@ -255,6 +222,26 @@ public class Stage {
         physics.postTick();
     }
 
+    private void renderDebug(Graphics g) {
+        if(Debug.RENDER_TOKEN_HITBOXES) {
+            tokens.forEach(t -> {
+
+            });
+            tokens.forEach(t -> t.hitbox.render(g,null,Debug.RENDER_TOKEN_HITBOXES_Color,3));
+        } else {
+            if(Debug.RENDER_ENTITY_HITBOXES) entities.forEach(e -> e.hitbox.render(g,null,Debug.RENDER_ENTITY_HITBOXES_Color,3));
+            if(Debug.RENDER_PLAYER_HITBOXES) player.hitbox.render(g,null,Debug.RENDER_ENTITY_HITBOXES_Color,3);
+            if(Debug.RENDER_LEVELTILE_HITBOXES) levelMap.forEach(t -> t.hitbox.render(g,null,Debug.RENDER_ENTITY_HITBOXES_Color,3));
+        }
+        if(Debug.RENDER_TOKEN_PHYSICS_HITBOXES) {
+            tokens.forEach(t -> t.physicsHitbox.render(g,null,Debug.RENDER_TOKEN_PHYSICS_HITBOXES_Color,3));
+        } else {
+            if(Debug.RENDER_ENTITY_PHYSICS_HITBOXES) entities.forEach(e -> e.physicsHitbox.render(g,null,Debug.RENDER_ENTITY_PHYSICS_HITBOXES_Color,3));
+            if(Debug.RENDER_PLAYER_PHYSICS_HITBOXES) player.physicsHitbox.render(g,null,Debug.RENDER_ENTITY_PHYSICS_HITBOXES_Color,3);
+            if(Debug.RENDER_LEVELTILE_PHYSICS_HITBOXES) levelMap.forEach(t -> t.physicsHitbox.render(g,null,Debug.RENDER_ENTITY_PHYSICS_HITBOXES_Color,3));
+        }
+    }
+
 
     public void addEntities(Entity... entities) {
         this.entities.addAll(entities);
@@ -266,7 +253,7 @@ public class Stage {
     }
     public void setLevelMap(LevelMap levelMap) {
         this.levelMap = levelMap;
-        tokens.addSecondaries(levelMap.asTokens());
+        tokens.addSecondaries(levelMap.asRasteredTokens());
     }
     public void enablePhysics(JSONObject physicsConfig) {
         physics = new Physics(physicsConfig);
@@ -275,7 +262,8 @@ public class Stage {
             if(token.collidable) physics.objects.add(new PhysicsObject(token));
         });
         levelMap.forEach((token,point) -> {
-            if(token.collidable) physics.objects.add(new PhysicsObject(token.raster(levelMap,point),new JSONObject().s("type","static")));
+            //                                                                Rastered in setLevelMap
+            if(token.collidable) physics.objects.add(new PhysicsObject(token/*.raster(levelMap,point)*/,new JSONObject().s("type","static")));
         });
         physics.init();
     }
@@ -315,6 +303,7 @@ public class Stage {
         if(player != null) renderPlayer(g);
         if(elements.length() > 0) renderElements(g);
         if(physics != null) renderPhysics(g);
+        renderDebug(g);
     }
     private void postTick() {
         if(physics != null) postTickPhysics();

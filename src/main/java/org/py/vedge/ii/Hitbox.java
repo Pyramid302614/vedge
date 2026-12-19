@@ -1,5 +1,7 @@
 package org.py.vedge.ii;
 
+import org.py.vedge.graphics.Color;
+import org.py.vedge.graphics.external.Graphics;
 import org.py.vedge.util.Sparry;
 
 public class Hitbox extends Polygon {
@@ -32,6 +34,24 @@ public class Hitbox extends Polygon {
             isElliptic__h = polygon.isElliptic__h;
         }
         else addAll(polygon);
+    }
+
+    public void render(Graphics g, Color fill, Color outline, int strokeWeight) {
+        g.fill(fill);
+        g.stroke(outline);
+        g.strokeWeight(strokeWeight);
+        if(isElliptic) {
+            g.ellipse(owner.TCX(isElliptic__x,isElliptic__y),owner.TCY(isElliptic__x,isElliptic__y),owner.TCW(isElliptic__w),owner.TCH(isElliptic__h),owner.rotation);
+        } else {
+            double[] X = new double[length];
+            double[] Y = new double[length];
+            for(int i = 0; i < length; i++) {
+                // Accounts for scaling
+                X[i] = owner.TCX(get(i).x(),get(i).y());
+                Y[i] = owner.TCY(get(i).x(),get(i).y());
+            }
+            g.polygon(X,Y);
+        }
     }
 
 }

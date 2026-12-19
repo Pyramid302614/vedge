@@ -9,10 +9,12 @@ public abstract class GraphicsAdapter {
     public double strokeWeight = 2;
 
     public void fill(Color color) {
-        fill = color;
+        if(color == null) noFill();
+        else fill = color;
     }
     public void stroke(Color color) {
-        stroke = color;
+        if(color == null) noStroke();
+        else stroke = color;
     }
     public void fill(int r, int g, int b) {
         fill(new Color(r,g,b));

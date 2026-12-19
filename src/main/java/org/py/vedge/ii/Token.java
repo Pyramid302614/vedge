@@ -1,11 +1,12 @@
 package org.py.vedge.ii;
 
+import com.badlogic.gdx.scenes.scene2d.actions.RunnableAction;
+import org.py.vedge.collide.CollisionEvent;
 import org.py.vedge.data.JSONObject;
 import org.py.vedge.graphics.external.Graphics;
 import org.py.vedge.physics.external.PhysicsObject;
 import org.py.vedge.util.Sparry;
 
-import java.awt.*;
 import java.util.function.Consumer;
 
 public class Token {
@@ -36,6 +37,12 @@ public class Token {
         physicsHitbox.setShape(polygon);
         return this;
     }
+    // Makes both hitboxes the same (if they are already set, it won't)
+    public Token alikeHitboxes() {
+        if(!hitbox.isElliptic && hitbox.length == 0) physicsHitbox.setShape(hitbox);
+        if(!physicsHitbox.isElliptic && physicsHitbox.length == 0) hitbox.setShape(physicsHitbox);
+        return this;
+    }
     public Token physicsConfig(JSONObject object) {
         physicsConfig = object;
         return this;
@@ -51,6 +58,12 @@ public class Token {
     public double TCY(double x, double y) {
         return position.y + (Meth.rotate(new DoublePoint(x*size.w,y*size.h),-rotation,DoublePoint.HALF).y());
     }
+    public double TCW(double w) {
+        return w * size.w;
+    }
+    public double TCH(double h) {
+        return h * size.h;
+    }
 
     // Used for when you are updating the position from the game code
     public void updatePosition(double x, double y) {
@@ -59,23 +72,41 @@ public class Token {
         onPositionUpdates.forEach(i -> i.accept(position));
     }
 
-    public void tokenRender(Graphics g) {}
+    public Consumer<Graphics> tokenRender;
+    public void tokenRender(Consumer<Graphics> c) {
+        tokenRender = c;
+    }
     public final void render(Graphics g) {
-
-        tokenRender(g);
-
+        if(tokenRender != null) tokenRender.accept(g);
     }
 
-    public void onCollide(Token[] colliders, Point pointOfCollision) {}
+    // Collision is done with TokenGroups, rather than each token having an individual collide() call
+    public Consumer<CollisionEvent> tokenOnCollide;
+    public void tokenOnCollide(Consumer<CollisionEvent> c) {
+        tokenOnCollide = c;
+    }
+    public void onCollide(CollisionEvent ce) {
+        if(tokenOnCollide != null) tokenOnCollide.accept(ce);
+    }
 
 
+    public Runnable tokenTick;
+    public void tokenTick(Runnable r) {
+        tokenTick = r;
+    }
     public final void tick() {
 
         previousPosition = position.copy();
         position.tick();
-        tokenTick();
+        if(tokenTick != null) tokenTick.run();
 
     }
-    public void tokenTick() {}
+
+
+
+
+    public final Consumer<CollisionEvent> COL_SOLID = (ce) -> {
+        position.set(ce.pointOfCollision); // Solid
+    };
 
 }

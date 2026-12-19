@@ -40,6 +40,13 @@ public class LevelMap extends Map<LevelTile> {
         flatten().forEach(tokens::add);
         return tokens;
     }
+    public Sparry<Token> asRasteredTokens() {
+        Sparry<Token> tokens = new Sparry<>();
+        forEach((t,p) -> {
+            tokens.add(t.raster(this,p));
+        });
+        return tokens;
+    }
 
 
 
@@ -57,10 +64,6 @@ public class LevelMap extends Map<LevelTile> {
                         tileSize,
                     0
                 ));
-                if(Debug.RENDER_LEVELTILE_HITBOXES && tile.collidable && (tile.hitbox.length > 0 || tile.hitbox.isElliptic)) {
-                    g.strokeNoFill(Debug.RENDER_LEVELTILE_HITBOXES_Color);
-                    g.polygon(tile.hitbox.offset(point.x,point.y).scale(tileSize));
-                }
             }
         });
 

@@ -1,7 +1,9 @@
 package org.py.vedge.ii;
 
-import org.py.vedge.graphics.external.Graphics;
+import org.py.vedge.collide.CollisionEvent;
 import org.py.vedge.graphics.external.ModifiedGraphics;
+
+import java.util.function.Consumer;
 
 public class Player extends Token {
 
@@ -12,20 +14,31 @@ public class Player extends Token {
         this.hitbox = new Hitbox(this,hitbox);
     }
 
-    public void playerRender(ModifiedGraphics mg) {
+    public Consumer<ModifiedGraphics> playerRender;
+    public void playerRender(Consumer<ModifiedGraphics> c) {
+        playerRender = c;
+    }
+    { tokenRender((g) -> {
+        if(playerRender != null) playerRender.accept(new ModifiedGraphics(g,position.x,position.y,size.w,size.h,rotation));
+    }); }
 
+    public Runnable playerTick;
+    public void playerTick(Runnable r) {
+        playerTick = r;
     }
-    @Override
-    public final void tokenRender(Graphics g) {
-        playerRender(new ModifiedGraphics(g,position.x,position.y,size.w,size.h,rotation));
-    }
+    { tokenTick(() -> {
+        if(playerTick != null) playerTick.run();
+    }); }
 
-    public void playerTick() {
 
+    public Consumer<CollisionEvent> playerOnCollide;
+    public void playerOnCollide(Consumer<CollisionEvent> c) {
+        playerOnCollide = c;
     }
-    @Override
-    public final void tokenTick() {
-        playerTick();
-    }
+    { tokenOnCollide((ce) -> {
+        if(playerOnCollide != null) playerOnCollide.accept(ce);
+    }); }
+
+
 
 }

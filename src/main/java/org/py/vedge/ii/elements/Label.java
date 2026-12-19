@@ -5,6 +5,8 @@ import org.py.vedge.graphics.external.ModifiedGraphics;
 import org.py.vedge.ii.Bounds;
 import org.py.vedge.ii.Dimension;
 
+import java.util.function.Consumer;
+
 public class Label extends Element {
 
     public String text;
@@ -26,14 +28,13 @@ public class Label extends Element {
         return this;
     }
 
-    @Override
-    public void elementRender(ModifiedGraphics mg) {
+    { elementRender((mg) -> {
 
         mg.setFont(font);
 
         mg.text(text,position.x,position.y,0,mg.textAscent());
 
-    }
+    }); }
 
     @Override
     public Bounds getBounds() {

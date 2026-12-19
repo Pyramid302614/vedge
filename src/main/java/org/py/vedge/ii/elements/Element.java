@@ -9,6 +9,8 @@ import org.py.vedge.ii.Token;
 import org.py.vedge.infa.Debug;
 import org.py.vedge.infa.external.Window;
 
+import java.util.function.Consumer;
+
 public class Element extends Token {
 
     public Element parent = null; // null = no parents, orphan
@@ -17,61 +19,75 @@ public class Element extends Token {
 
     // set() - overrides *EVERY* value of the Property object with the argument
     public Element style(String key, Property value) {
-        styles.set(key,value);
+        styles.set(key, value);
         return this;
     }
+
     // setValue() - overrides VALUE of the Property object with the argument's VALUE, DOESN'T CARRY OVER EASE AND THINGS
     public Element style(String key, Color value) {
-        styles.setValue(key,value);
+        styles.setValue(key, value);
         return this;
     }
+
     public Element style(String key, double value) {
-        styles.setValue(key,value);
+        styles.setValue(key, value);
         return this;
     }
+
     public Element style(String key, Property.P_Alignment value) {
-        styles.setValue(key,value);
+        styles.setValue(key, value);
         return this;
     }
 
     public Element() {
-        styles.set("transparency",new Property(100));
-        styles.set("alignment",new Property(Property.P_Alignment.None));
-        styles.set("x_offset",new Property(0));
-        styles.set("y_offset",new Property(0));
-        styles.set("w_offset",new Property(0));
-        styles.set("h_offset",new Property(0));
-        styles.set("scale_x",new Property(1));
-        styles.set("scale_y",new Property(1));
-        styles.set("scale_center",new Property(Property.P_Alignment.Center));
+        styles.set("transparency", new Property(100));
+        styles.set("alignment", new Property(Property.P_Alignment.None));
+        styles.set("x_offset", new Property(0));
+        styles.set("y_offset", new Property(0));
+        styles.set("w_offset", new Property(0));
+        styles.set("h_offset", new Property(0));
+        styles.set("scale_x", new Property(1));
+        styles.set("scale_y", new Property(1));
+        styles.set("scale_center", new Property(Property.P_Alignment.Center));
         collidable = false;
     }
 
-    public void onEnter() {}
-    public void onExit() {}
+    public void onEnter() {
+    }
+
+    public void onExit() {
+    }
 
     public Element position(double x, double y) {
-        position = new Position(x,y);
+        position = new Position(x, y);
         return this;
     }
+
     public Element x(double x) {
         position.x = x;
         return this;
     }
+
     public Element y(double y) {
         position.y = y;
         return this;
     }
 
-    public void elementTick() {}
-    @Override
-    public final void tokenTick() {
-        styles.tick();
-        elementTick();
-    }
+    public Runnable elementTick;
 
-    @Override
-    public final void tokenRender(Graphics g) {
+    public void elementTick(Runnable r) {
+        elementTick = r;
+    }
+    { tokenTick(() -> {
+        styles.tick();
+        if(elementTick != null) elementTick.run();
+    }); }
+
+    public Consumer<ModifiedGraphics> elementRender;
+    public void elementRender(Consumer<ModifiedGraphics> c) {
+        elementRender = c;
+    }
+    { tokenRender((g) -> {
         final double scaleX = styles.get("scale_x").asNumber();
         final double scaleY = styles.get("scale_y").asNumber();
         double xOff = 0;
@@ -118,15 +134,14 @@ public class Element extends Token {
                 scaleY*size.h,
                 0
         ).setTransparency(styles.get("transparency").asNumber());
-        elementRender(mg);
+        if(elementRender != null) elementRender.accept(mg);
         if(Debug.RENDER_ELEMENT_BOUNDS) {
             Bounds b = getBounds();
             if(b != null) {
                 b.render(mg.setTransparency(100));
             }
         }
-    }
-    public void elementRender(ModifiedGraphics g) {}
+    }); }
 
     public Bounds getBounds() {
         return new Bounds(position,size);
